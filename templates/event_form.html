@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah Event' if mode == 'create' else 'Edit Event' }} - Waska Event Apps{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ 'Tambah Event Baru' if mode == 'create' else 'Edit Data Event' }}</h1>
+    <p class="subtitle">Kelola informasi acara kampus yang tampil di dashboard.</p>
+  </div>
+  <a href="{{ url_for('admin_console') }}" class="btn btn-secondary">&larr; Kembali ke Admin Console</a>
+</div>
+
+<div class="card" style="max-width: 680px;">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="title">Judul Event</label>
+      <input type="text" id="title" name="title" required value="{{ event.title if event else '' }}">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="category">Kategori</label>
+        <input type="text" id="category" name="category" required value="{{ event.category if event else '' }}"
+          placeholder="Seminar / Workshop / Kompetisi">
+      </div>
+      <div class="form-group">
+        <label for="event_date">Tanggal Pelaksanaan</label>
+        <input type="date" id="event_date" name="event_date" required value="{{ event.event_date if event else '' }}">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="location">Lokasi</label>
+        <input type="text" id="location" name="location" required value="{{ event.location if event else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="quota">Kuota Peserta</label>
+        <input type="number" id="quota" name="quota" min="1" max="10000" required
+          value="{{ event.quota if event else 50 }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status Pendaftaran</label>
+      <select id="status" name="status">
+        <option value="OPEN" {% if not event or event.status=='OPEN' %}selected{% endif %}>OPEN</option>
+        <option value="CLOSED" {% if event and event.status=='CLOSED' %}selected{% endif %}>CLOSED</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Deskripsi</label>
+      <textarea id="description" name="description" rows="4">{{ event.description if event else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      {{ 'Simpan Event' if mode == 'create' else 'Perbarui Event' }}
+    </button>
+  </form>
+</div>
+{% endblock %}

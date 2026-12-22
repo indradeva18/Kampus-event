@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Waska Event Apps{% endblock %}
+
+{% block content %}
+<div class="page-header dashboard-banner">
+  <div>
+    <h1>Dashboard Event Kampus</h1>
+    <p class="subtitle">
+      {% if current_user.role == 'ADMIN' %}
+        Anda login sebagai <strong>ADMIN</strong> (manajemen daftar event kampus dan pemantauan audit log).
+      {% else %}
+        Anda login sebagai <strong>USER</strong> (hak akses <em>Least Privilege</em>: melihat event dan mengelola pendaftaran milik sendiri).
+      {% endif %}
+    </p>
+  </div>
+  {% if current_user.role == 'ADMIN' %}
+  <div class="actions-row">
+    <a href="{{ url_for('admin_create_event') }}" class="btn btn-primary">+ Tambah Event</a>
+    <a href="{{ url_for('admin_console') }}" class="btn btn-secondary">Buka Admin Console</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Event</div>
+    <div class="stat-value">{{ stats.total_events }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Event Dibuka</div>
+    <div class="stat-value">{{ stats.open_events }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Peserta</div>
+    <div class="stat-value">{{ stats.total_participants }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Pendaftaran Aktif</div>
+    <div class="stat-value">{{ stats.total_registrations }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('dashboard') }}" class="filter-bar">
+    <div style="flex: 2; min-width: 200px;">
+      <input type="text" name="q" value="{{ search }}" placeholder="Cari judul, lokasi, atau deskripsi event...">
+    </div>
+    <div style="flex: 1; min-width: 160px;">
+      <select name="category">
+        <option value="">Semua Kategori</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or selected_category %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<h2>Daftar Event Kampus</h2>
+{% if events %}
+<div class="event-grid">
+  {% for event in events %}
+  <div class="event-card">
+    <div>
+      <div class="actions-row" style="justify-content: space-between; margin-bottom: 0.45rem;">
+        <span class="badge badge-user">{{ event.category }}</span>
+        <span class="badge {{ 'badge-open' if event.status == 'OPEN' else 'badge-closed' }}">
+          {{ event.status }}
+        </span>
+      </div>
+      <h3 style="margin-bottom: 0.35rem;">{{ event.title }}</h3>
+      <p style="margin: 0 0 0.6rem; color: var(--muted); font-size: 0.9rem;">{{ event.description }}</p>
+      <div class="event-meta">
+        <span><strong>Tanggal:</strong> {{ event.event_date }}</span>
+        <span><strong>Lokasi:</strong> {{ event.location }}</span>
+        <span><strong>Kuota:</strong> {{ event.registered_count }} / {{ event.quota }} peserta</span>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <a href="{{ url_for('event_detail', event_id=event.id) }}" class="btn btn-primary btn-sm">
+        {% if event.id in my_registered_event_ids %}Sudah Terdaftar &bull; Detail{% else %}Lihat Detail{% endif %}
+      </a>
+      {% if current_user.role == 'ADMIN' %}
+      <a href="{{ url_for('admin_edit_event', event_id=event.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">Belum ada event yang sesuai dengan filter.</div>
+{% endif %}
+
+{% if my_registrations %}
+<div class="card" style="margin-top: 1.5rem;">
+  <h2>Pendaftaran Event Saya</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Kategori</th>
+          <th>Tanggal</th>
+          <th>Lokasi</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in my_registrations %}
+        <tr>
+          <td><a href="{{ url_for('event_detail', event_id=reg.event_id) }}">{{ reg.title }}</a></td>
+          <td>{{ reg.category }}</td>
+          <td>{{ reg.event_date }}</td>
+          <td>{{ reg.location }}</td>
+          <td><span class="badge badge-open">{{ reg.reg_status }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('cancel_self_registration', event_id=reg.event_id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm">Batalkan</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

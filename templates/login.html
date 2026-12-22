@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login - Waska Event Apps{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card">
+    <h1>Waska Event Apps</h1>
+    <p class="subtitle">Masuk menggunakan akun yang terdaftar untuk mengakses layanan event kampus.</p>
+
+    {% if not users_seeded %}
+    <div class="alert alert-warning">
+      Belum ada akun di database. Pastikan environment variable
+      <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code>, <code>USER_USERNAME</code>,
+      dan <code>USER_PASSWORD</code> sudah diatur sebelum menjalankan aplikasi.
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username" autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Masuk</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

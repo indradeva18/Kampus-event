@@ -1,0 +1,26 @@
+# Abaikan file rahasia, environment, dan data lokal agar tidak masuk ke Docker image
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Abaikan cache & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Abaikan git, IDE, dokumentasi tugas, dan pengujian
+.git/
+.gitignore
+.vscode/
+tests/
+docs/
+*.pdf
+*.md
+requirements-dev.txt

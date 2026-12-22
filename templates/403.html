@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}403 Access Denied - Waska Event Apps{% endblock %}
+
+{% block content %}
+<div class="card denied-box">
+  <p class="denied-code">403 ACCESS DENIED</p>
+  <h1>Akses Ditolak oleh Kontrol Otorisasi (RBAC)</h1>
+  <p>
+    Anda tidak memiliki hak akses untuk membuka halaman <code>{{ requested_path }}</code>.
+  </p>
+  <ul>
+    <li><strong>Role saat ini:</strong> {{ current_role }}</li>
+    <li><strong>Role yang dibutuhkan:</strong> {{ required_roles }}</li>
+  </ul>
+  <p class="subtitle">
+    Upaya akses ini telah dicatat ke dalam <em>Security Audit Log</em> sesuai prinsip <strong>Least Privilege</strong> dan <strong>Zero Trust</strong>.
+  </p>
+  <div class="actions-row" style="margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Kembali ke Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs - Waska Event Apps{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Security & Activity Audit Logs</h1>
+    <p class="subtitle">Implementasi prinsip Zero Trust (Monitoring &amp; Verification) untuk seluruh aktivitas sistem.</p>
+  </div>
+  <a href="{{ url_for('admin_console') }}" class="btn btn-secondary">&larr; Kembali ke Admin Console</a>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('admin_audit_logs') }}" class="filter-bar">
+    <select name="status" style="max-width: 220px;">
+      <option value="">Semua Status</option>
+      <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>SUCCESS</option>
+      <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>FAILED</option>
+      <option value="DENIED" {% if status_filter == 'DENIED' %}selected{% endif %}>DENIED (RBAC Blocked)</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu (UTC)</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Aksi</th>
+          <th>Target</th>
+          <th>Status</th>
+          <th>IP</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.timestamp }}</td>
+          <td>{{ log.username }}</td>
+          <td>{{ log.role }}</td>
+          <td>{{ log.action }}</td>
+          <td><code>{{ log.target }}</code></td>
+          <td>
+            <span class="badge badge-{{ log.status|lower }}">{{ log.status }}</span>
+          </td>
+          <td>{{ log.ip_address }}</td>
+          <td>{{ log.detail }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">Belum ada catatan audit log.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
